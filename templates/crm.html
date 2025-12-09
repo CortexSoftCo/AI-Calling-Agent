@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Dashboard - AI Calling Agent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            /* Dark Theme Colors */
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --bg-glass: rgba(255, 255, 255, 0.05);
+            --bg-glass-hover: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-muted: #808080;
+            --accent-primary: #ffffff;
+            --accent-secondary: #8b5cf6;
+            --accent-tertiary: #ec4899;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.5);
+            --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            --gradient-bg: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #2a2a2a 100%);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --light-bg: #2d2d2d;
+        }
+
+        [data-theme="light"] {
+            /* Light Theme Colors */
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #e2e8f0;
+            --bg-glass: rgba(255, 255, 255, 0.8);
+            --bg-glass-hover: rgba(255, 255, 255, 0.9);
+            --text-primary: #1a1a1a;
+            --text-secondary: #ffffff;
+            --text-muted: #6a6a6a;
+            --accent-primary: #ffffff;
+            --accent-secondary: #8b5cf6;
+            --accent-tertiary: #ec4899;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            --gradient-bg: linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #e2e8f0 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --light-bg: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--gradient-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* Ensure theme variables are applied */
+        body[data-theme="dark"] {
+            background: var(--gradient-bg);
+            color: var(--text-primary);
+        }
+
+        body[data-theme="light"] {
+            background: var(--gradient-bg);
+            color: var(--text-primary);
+        }
+
+        /* Force theme application to all elements */
+        body[data-theme="dark"] * {
+            color: inherit;
+        }
+
+        body[data-theme="light"] * {
+            color: inherit;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            padding: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px var(--shadow-color);
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-glass-hover);
+            transform: scale(1.05);
+        }
+
+        .theme-toggle i {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .container-main {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--bg-glass);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .brand-logo i {
+            font-size: 1.8rem;
+            color: var(--accent-primary);
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            border-radius: 15px;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link:hover {
+            background: var(--bg-glass-hover);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .nav-link.active:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .nav-link i {
+            margin-right: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* CRM Dashboard */
+        .crm-container {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px var(--shadow-color);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .crm-header {
+            background: var(--gradient-primary);
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .crm-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .crm-header:hover::before {
+            left: 100%;
+        }
+
+        .crm-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .crm-header .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            font-weight: 400;
+            position: relative;
+            z-index: 2;
+        }
+
+        .crm-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: var(--bg-glass);
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            color: #ffffff;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px var(--shadow-color);
+        }
+
+        .stat-card i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            color: #ffffff;
+            font-size: 0.9rem;
+        }
+
+        /* Table Styles */
+        .table-container {
+            padding: 30px;
+            background: var(--bg-glass);
+        }
+
+        .table-responsive {
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow-x: auto;
+            overflow-y: visible;
+            border: 1px solid var(--border-color);
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-primary) var(--bg-glass);
+        }
+
+        .table-responsive::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .table-responsive::-webkit-scrollbar-track {
+            background: var(--bg-glass);
+            border-radius: 4px;
+        }
+
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: var(--accent-primary);
+            border-radius: 4px;
+        }
+
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-secondary);
+        }
+
+        .table {
+            margin-bottom: 0;
+            color: var(--text-primary);
+            min-width: 1200px;
+            width: 100%;
+        }
+
+        .table thead th {
+            background: linear-gradient(135deg, #00bfff 0%, #00008b 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .table tbody td {
+            padding: 15px;
+            border-color: var(--border-color);
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        /* Column Width Specifications */
+        .table th:nth-child(1),
+        .table td:nth-child(1) {
+            width: 200px; /* Call ID */
+            min-width: 200px;
+        }
+
+        .table th:nth-child(2),
+        .table td:nth-child(2) {
+            width: 180px; /* Timestamp */
+            min-width: 180px;
+        }
+
+        .table th:nth-child(3),
+        .table td:nth-child(3) {
+            width: 100px; /* Duration */
+            min-width: 100px;
+        }
+
+        .table th:nth-child(4),
+        .table td:nth-child(4) {
+            width: 120px; /* Status */
+            min-width: 120px;
+        }
+
+        .table th:nth-child(5),
+        .table td:nth-child(5) {
+            width: 150px; /* From */
+            min-width: 150px;
+        }
+
+        .table th:nth-child(6),
+        .table td:nth-child(6) {
+            width: 150px; /* To */
+            min-width: 150px;
+        }
+
+        .table th:nth-child(7),
+        .table td:nth-child(7) {
+            width: 100px; /* Cost */
+            min-width: 100px;
+        }
+
+        .table th:nth-child(8),
+        .table td:nth-child(8) {
+            width: 120px; /* Sentiment */
+            min-width: 120px;
+        }
+
+        .table th:nth-child(9),
+        .table td:nth-child(9) {
+            width: 200px; /* Summary */
+            min-width: 200px;
+        }
+
+        .table th:nth-child(10),
+        .table td:nth-child(10) {
+            width: 120px; /* Actions */
+            min-width: 120px;
+        }
+
+        /* Table Wrapper and Scroll Indicator */
+        .table-wrapper {
+            position: relative;
+        }
+
+        .scroll-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--bg-glass);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 8px 8px 0 0;
+            font-size: 0.85rem;
+            border: 1px solid var(--border-color);
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .scroll-indicator i {
+            color: var(--accent-primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 768px) {
+            .scroll-indicator {
+                font-size: 0.8rem;
+                padding: 6px 12px;
+            }
+            
+            .scroll-indicator span {
+                display: none;
+            }
+        }
+
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .table tbody tr:hover {
+            background: var(--bg-glass-hover);
+            transform: scale(1.01);
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-failed {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .status-unknown {
+            background: rgba(107, 114, 128, 0.2);
+            color: #6b7280;
+            border: 1px solid rgba(107, 114, 128, 0.3);
+        }
+
+        .sentiment-badge {
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .sentiment-positive {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .sentiment-negative {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .sentiment-neutral {
+            background: rgba(107, 114, 128, 0.2);
+            color: #6b7280;
+        }
+
+        .sentiment-unknown {
+            background: rgba(156, 163, 175, 0.2);
+            color: #9ca3af;
+        }
+
+        .btn-transcript {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-transcript:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-2px);
+        }
+
+        .btn-update, .btn-refresh-csv, .btn-refresh-sdk, .btn-test-sdk, .btn-generate-summaries, .btn-test-gpt, .btn-db-overview, .btn-db-search, .btn-db-export {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-refresh-csv {
+            background: var(--gradient-secondary);
+        }
+
+        .btn-refresh-sdk {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-test-sdk {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-generate-summaries {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .btn-test-gpt {
+            background: linear-gradient(135deg, #6f42c1 0%, #e83e8c 100%);
+        }
+
+        .btn-db-overview {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-db-search {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-db-export {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .btn-update:hover, .btn-refresh-csv:hover, .btn-refresh-sdk:hover, .btn-test-sdk:hover, .btn-generate-summaries:hover, .btn-test-gpt:hover, .btn-db-overview:hover, .btn-db-search:hover, .btn-db-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--shadow-color);
+        }
+
+        /* Database Overview Modal Styles */
+        .database-overview {
+            padding: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #00bfff 0%, #00008b 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(240, 147, 251, 0.3);
+        }
+
+        .stat-card i {
+            color: white;
+        }
+
+        .stat-card h3 {
+            color: white;
+        }
+
+        .stat-card p {
+            color: white;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .sentiment-breakdown {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+        }
+
+        .sentiment-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .sentiment-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .sentiment-name {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .sentiment-count {
+            background: #007bff;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .search-results {
+            padding: 20px;
+        }
+
+        .search-results .table {
+            margin-top: 15px;
+        }
+
+        .search-results code {
+            background: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        .badge-success {
+            background-color: #28a745;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+        }
+
+        .badge-danger {
+            background-color: #dc3545;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+        }
+
+        /* View Toggle Buttons */
+        .btn-toggle {
+            background: var(--bg-glass);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            margin: 0 5px;
+        }
+
+        .btn-toggle:hover {
+            background: var(--bg-glass-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-toggle.active {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-toggle.active:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-toggle i {
+            margin-right: 8px;
+        }
+
+        /* Dashboard Views */
+        .dashboard-view {
+            padding: 30px;
+            background: var(--bg-glass);
+            min-height: 400px;
+        }
+
+        /* Analytics Dashboard Styles */
+        .analytics-dashboard {
+            margin: 0 auto;
+            padding: 0;
+            background: transparent;
+            border-radius: 0;
+            box-shadow: none;
+            backdrop-filter: none;
+            max-width: 100%;
+        }
+
+        .analytics-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 30px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .analytics-title i {
+            color: var(--accent-primary);
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow-color);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px var(--shadow-color);
+        }
+
+        .chart-header {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .chart-header h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .chart-header h4 i {
+            color: var(--accent-primary);
+        }
+
+        .chart-header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .chart-container canvas {
+            max-height: 100%;
+            max-width: 100%;
+        }
+
+        /* Action Buttons Styles */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-action {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+            height: 40px;
+        }
+
+        .btn-action:hover {
+            background: var(--accent-secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-action.btn-transcript {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        }
+
+        .btn-action.btn-transcript:hover {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        }
+
+        .btn-action.btn-summary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .btn-action.btn-summary:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+
+        .btn-action i {
+            font-size: 1rem;
+        }
+
+        /* Summary Column Styles */
+        .summary-text {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .summary-text.has-summary {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* Responsive Table Styles */
+        @media (max-width: 1200px) {
+            .table {
+                min-width: 1000px;
+            }
+            
+            .table-container {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .table {
+                min-width: 900px;
+            }
+            
+            .table th,
+            .table td {
+                padding: 10px 8px;
+                font-size: 0.9rem;
+            }
+            
+            .action-buttons {
+                gap: 6px;
+            }
+            
+            .btn-action {
+                min-width: 35px;
+                height: 35px;
+                padding: 6px 10px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .table {
+                min-width: 800px;
+            }
+            
+            .table-container {
+                padding: 15px;
+            }
+            
+            .table th,
+            .table td {
+                padding: 8px 6px;
+                font-size: 0.85rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                gap: 4px;
+            }
+            
+            .btn-action {
+                min-width: 32px;
+                height: 32px;
+                padding: 5px 8px;
+            }
+            
+            .summary-text {
+                max-width: 120px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .table {
+                min-width: 700px;
+            }
+            
+            .table th,
+            .table td {
+                padding: 6px 4px;
+                font-size: 0.8rem;
+            }
+            
+            .btn-action {
+                min-width: 28px;
+                height: 28px;
+                padding: 4px 6px;
+            }
+            
+            .btn-action i {
+                font-size: 0.85rem;
+            }
+            
+            .summary-text {
+                max-width: 100px;
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Quick Actions Styles */
+        .quick-actions {
+            margin: 30px auto;
+            padding: 30px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+            max-width: 1200px;
+        }
+
+        .actions-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 30px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .actions-title i {
+            color: var(--accent-primary);
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .action-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .action-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px var(--shadow-color);
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .action-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            transition: all 0.3s ease;
+        }
+
+        .action-card:hover .action-icon {
+            transform: scale(1.1);
+        }
+
+        .action-icon i {
+            font-size: 2rem;
+            color: white;
+        }
+
+        .action-card h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-primary);
+        }
+
+        .action-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .actions-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .action-card {
+                padding: 25px;
+            }
+            
+            .quick-actions {
+                padding: 20px;
+                margin: 20px;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--text-muted);
+            border-radius: 50%;
+            border-top-color: var(--accent-primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modal Styles */
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 991.98px) {
+            .navbar {
+                padding: 1rem;
+            }
+            
+            .brand-logo {
+                font-size: 1.3rem;
+            }
+            
+            .nav-link {
+                padding: 0.75rem 1rem;
+                margin: 0.25rem 0;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            body {
+                padding: 10px;
+            }
+            
+            .crm-container {
+                margin: 10px;
+                border-radius: 20px;
+            }
+            
+            .crm-header {
+                padding: 30px 20px;
+            }
+            
+            .crm-header h1 {
+                font-size: 2rem;
+            }
+            
+            .table-container {
+                padding: 20px;
+            }
+            
+            .crm-stats {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 15px;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .brand-logo {
+                font-size: 1.2rem;
+            }
+            
+            .brand-text {
+                display: none;
+            }
+            
+            .nav-text {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <div class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon" id="themeIcon"></i>
+    </div>
+
+    <div class="container-main">
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-lg">
+            <div class="container-fluid">
+                <a class="navbar-brand brand-logo" href="{{ url_for('landing') }}">
+                    <i class="fas fa-robot"></i>
+                    <span class="brand-text">AI Calling Agent</span>
+                </a>
+                
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('landing') }}">
+                                <i class="fas fa-home"></i>
+                                <span class="nav-text">Home</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('call_interface') }}">
+                                <i class="fas fa-phone"></i>
+                                <span class="nav-text">Call Interface</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('whatsapp_interface') }}">
+                                <i class="fab fa-whatsapp"></i>
+                                <span class="nav-text">WhatsApp</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('admin_dashboard') }}">
+                                <i class="fas fa-cog"></i>
+                                <span class="nav-text">Admin</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="{{ url_for('crm_dashboard') }}">
+                                <i class="fas fa-chart-line"></i>
+                                <span class="nav-text">CRM</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- CRM Dashboard -->
+        <div class="crm-container">
+            <!-- Header -->
+            <div class="crm-header">
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div>
+                        <h1><i class="fas fa-chart-line"></i> CRM Dashboard</h1>
+                        <p class="subtitle">Call Analytics & Customer Relationship Management</p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div style="color: rgba(255, 255, 255, 0.9); font-size: 0.9rem;">
+                            Welcome, {{ session.crm_username }}
+                        </div>
+                        <a href="{{ url_for('crm_logout') }}" style="color: rgba(255, 255, 255, 0.8); text-decoration: none; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 5px;">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View Toggle Buttons -->
+            <div class="view-toggle-container" style="padding: 20px 30px; background: var(--bg-glass); border-bottom: 1px solid var(--border-color);">
+                <div class="btn-group" role="group" style="width: 100%; display: flex; justify-content: center;">
+                    <button type="button" class="btn btn-toggle" id="analyticsBtn" onclick="switchView('analytics')">
+                        <i class="fas fa-chart-line"></i> Analytics Dashboard
+                    </button>
+                    <button type="button" class="btn btn-toggle active" id="callsBtn" onclick="switchView('calls')">
+                        <i class="fas fa-phone"></i> Call Details
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="crm-stats">
+                <div class="stat-card">
+                    <i class="fas fa-phone"></i>
+                    <h3 id="total-calls">0</h3>
+                    <p>Total Calls</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-check-circle"></i>
+                    <h3 id="successful-calls">0</h3>
+                    <p>Successful Calls</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-times-circle"></i>
+                    <h3 id="failed-calls">0</h3>
+                    <p>Failed Calls</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-dollar-sign"></i>
+                    <h3 id="total-cost">$0.00</h3>
+                    <p>Total Cost</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-clock"></i>
+                    <h3 id="avg-duration">0:00</h3>
+                    <p>Avg Duration</p>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-smile"></i>
+                    <h3 id="positive-sentiment">0</h3>
+                    <p>Positive Sentiment</p>
+                </div>
+            </div>
+
+            <!-- Analytics Dashboard View -->
+            <div id="analyticsView" class="dashboard-view" style="display: none;">
+                <div class="analytics-dashboard">
+                    <h2 class="analytics-title">
+                        <i class="fas fa-chart-line"></i> Analytics Dashboard
+                    </h2>
+                    
+                    <!-- Charts Row 1 -->
+                    <div class="charts-row">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4><i class="fas fa-chart-pie"></i> Call Successful</h4>
+                                <p>All agents</p>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="callSuccessfulChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row 3 -->
+                    <div class="charts-row">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4><i class="fas fa-clock"></i> Disconnection Reason</h4>
+                                <p>All agents</p>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="disconnectionChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4><i class="fas fa-smile"></i> User Sentiment</h4>
+                                <p>All agents</p>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="sentimentChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row 4 -->
+                    <div class="charts-row">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4><i class="fas fa-phone"></i> Phone Inbound/Outbound</h4>
+                                <p>All agents</p>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="callTypeChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Call Details View -->
+            <div id="callsView" class="dashboard-view">
+                <!-- Controls -->
+                <div class="table-container">
+                    <div class="btn-group" style="margin-bottom: 20px;">
+                        <button class="btn-update" onclick="updateCRMData()">
+                            <i class="fas fa-sync-alt"></i> Update Data
+                        </button>
+                        <button class="btn-refresh-csv" onclick="refreshFromCSV()">
+                            <i class="fas fa-file-csv"></i> Refresh from CSV
+                        </button>
+                        <button class="btn-refresh-sdk" onclick="refreshFromSDK()">
+                            <i class="fas fa-cloud-download-alt"></i> Refresh from SDK
+                        </button>
+                        <button class="btn-test-sdk" onclick="testSDK()">
+                            <i class="fas fa-vial"></i> Test SDK
+                        </button>
+                        <button class="btn-generate-summaries" onclick="generateSummaries()">
+                            <i class="fas fa-brain"></i> Generate Summaries
+                        </button>
+                        <button class="btn-test-gpt" onclick="testGPT()">
+                            <i class="fas fa-robot"></i> Test GPT
+                        </button>
+                        <!-- <button class="btn-db-overview" onclick="showDatabaseOverview()">
+                            <i class="fas fa-database"></i> DB Overview
+                        </button> -->
+                        <!-- <button class="btn-db-search" onclick="showDatabaseSearch()">
+                            <i class="fas fa-search"></i> Search DB
+                        </button> -->
+                        <!-- <button class="btn-db-export" onclick="exportDatabase()">
+                            <i class="fas fa-download"></i> Export DB
+                        </button> -->
+                    </div>
+
+                    <!-- Calls Table -->
+                    <div class="table-wrapper">
+                        <div class="scroll-indicator">
+                            <i class="fas fa-arrows-alt-h"></i>
+                            <span>Scroll horizontally to see all columns</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Call ID</th>
+                                        <th>Timestamp</th>
+                                        <th>Duration</th>
+                                        <th>Status</th>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Cost</th>
+                                        <th>Sentiment</th>
+                                        <th>Summary</th>
+                                        <th>View Transcript</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="callsTableBody">
+                                    <tr>
+                                        <td colspan="10" class="text-center">
+                                            <div class="loading"></div> Loading call data...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transcript Modal -->
+    <div class="modal fade" id="transcriptModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Call Transcript</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="transcript-content">
+                        <div class="text-center">
+                            <div class="loading"></div>
+                            <p>Loading transcript...</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Modal -->
+    <div class="modal fade" id="summaryModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Conversation Summary</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="summaryContent">
+                        <div class="loading"></div> Loading summary...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Theme Toggle Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            const body = document.body;
+
+            // Load saved theme or default to dark
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            body.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+            
+            console.log('Theme initialized:', savedTheme);
+
+            themeToggle.addEventListener('click', () => {
+                const currentTheme = body.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                
+                body.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeIcon(newTheme);
+                
+                console.log('Theme changed to:', newTheme);
+            });
+
+            function updateThemeIcon(theme) {
+                if (theme === 'dark') {
+                    themeIcon.className = 'fas fa-moon';
+                } else {
+                    themeIcon.className = 'fas fa-sun';
+                }
+                console.log('Theme icon updated:', themeIcon.className);
+            }
+
+            // Load CRM data
+            loadCRMData();
+            
+            // Initialize charts
+            initializeCharts();
+            
+            // Load call details by default
+            loadCallData();
+        });
+
+        // View Toggle Functionality
+        function switchView(view) {
+            const analyticsView = document.getElementById('analyticsView');
+            const callsView = document.getElementById('callsView');
+            const analyticsBtn = document.getElementById('analyticsBtn');
+            const callsBtn = document.getElementById('callsBtn');
+
+            if (view === 'analytics') {
+                analyticsView.style.display = 'block';
+                callsView.style.display = 'none';
+                analyticsBtn.classList.add('active');
+                callsBtn.classList.remove('active');
+                
+                // Load analytics data when switching to analytics view
+                loadAnalyticsData();
+            } else if (view === 'calls') {
+                analyticsView.style.display = 'none';
+                callsView.style.display = 'block';
+                callsBtn.classList.add('active');
+                analyticsBtn.classList.remove('active');
+                
+                // Load call data when switching to calls view
+                loadCallData();
+            }
+        }
+
+        // CRM Functions
+        function loadCRMData() {
+            // First try to refresh from SDK, then fallback to regular data loading
+            refreshFromSDKOnLoad();
+        }
+
+        function refreshFromSDKOnLoad() {
+            console.log('Auto-refreshing CRM data from SDK...');
+            
+            fetch('/crm/api/refresh-sdk')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        console.log('SDK refresh successful:', data.message);
+                        // After successful SDK refresh, load the updated data
+                        loadCRMDataFromAPI();
+                    } else {
+                        console.warn('SDK refresh failed, falling back to regular data loading');
+                        loadCRMDataFromAPI();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error refreshing from SDK:', error);
+                    console.log('Falling back to regular data loading');
+                    loadCRMDataFromAPI();
+                });
+        }
+
+        function loadCRMDataFromAPI() {
+            fetch('/crm/api/calls')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.calls) {
+                        updateStats(data.calls);
+                        populateTable(data.calls);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading CRM data:', error);
+                });
+        }
+
+        function updateCRMData() {
+            const btn = document.querySelector('.btn-update');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> Updating...';
+            btn.disabled = true;
+
+            fetch('/crm/api/update')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        loadCRMData(); // Reload data after update
+                        showNotification('CRM data updated successfully!', 'success');
+                    } else {
+                        showNotification('Failed to update CRM data', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error updating CRM data:', error);
+                    showNotification('Error updating CRM data', 'error');
+                })
+                .finally(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                });
+        }
+
+        function refreshFromSDK() {
+            const btn = document.querySelector('.btn-refresh-sdk');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> Refreshing from SDK...';
+            btn.disabled = true;
+
+            fetch('/crm/api/refresh-sdk')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        loadCRMData(); // Reload data after refresh
+                        showNotification(`CRM data refreshed from Retell SDK successfully! ${data.statistics.total_calls} calls loaded.`, 'success');
+                    } else {
+                        showNotification('Failed to refresh CRM data from SDK', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error refreshing CRM data from SDK:', error);
+                    showNotification('Error refreshing CRM data from SDK', 'error');
+                })
+                .finally(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                });
+        }
+
+        function testSDK() {
+            const btn = document.querySelector('.btn-test-sdk');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> Testing SDK...';
+            btn.disabled = true;
+
+            fetch('/crm/api/test-sdk')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.sdk_available && data.connection === 'successful') {
+                        showNotification(`✅ SDK Test Successful! Found ${data.agent_count} agents.`, 'success');
+                    } else if (data.sdk_available === false) {
+                        showNotification('❌ Retell SDK not installed. Run: pip install retell-sdk', 'error');
+                    } else {
+                        showNotification(`❌ SDK Test Failed: ${data.message}`, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error testing SDK:', error);
+                    showNotification('Error testing SDK connection', 'error');
+                })
+                .finally(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                });
+        }
+
+        function refreshFromCSV() {
+            const btn = document.querySelector('.btn-refresh-csv');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> Refreshing...';
+            btn.disabled = true;
+
+            fetch('/crm/api/refresh-csv')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        loadCRMData(); // Reload data after refresh
+                        showNotification(`CRM data refreshed from CSV successfully! ${data.statistics.total_calls} calls loaded.`, 'success');
+                    } else {
+                        showNotification('Failed to refresh CRM data from CSV', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error refreshing CRM data from CSV:', error);
+                    showNotification('Error refreshing CRM data from CSV', 'error');
+                })
+                .finally(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                });
+        }
+
+        function updateStats(calls) {
+            const totalCalls = calls.length;
+            const successfulCalls = calls.filter(call => call.successful).length;
+            const failedCalls = totalCalls - successfulCalls;
+            const totalCost = calls.reduce((sum, call) => sum + (call.cost || 0), 0);
+            const avgDuration = calls.length > 0 ? 
+                calls.reduce((sum, call) => sum + (call.duration || 0), 0) / calls.length : 0;
+            const positiveSentiment = calls.filter(call => call.sentiment === 'Positive').length;
+
+            // Update stat cards
+            document.getElementById('total-calls').textContent = totalCalls;
+            document.getElementById('successful-calls').textContent = successfulCalls;
+            document.getElementById('failed-calls').textContent = failedCalls;
+            document.getElementById('total-cost').textContent = '$' + totalCost.toFixed(3);
+            document.getElementById('avg-duration').textContent = formatDuration(avgDuration);
+            document.getElementById('positive-sentiment').textContent = positiveSentiment;
+
+            // Update charts with real data
+            updateCharts(calls);
+        }
+
+        function updateCharts(calls) {
+            if (!calls || calls.length === 0) {
+                console.log('No call data available for charts, using sample data');
+                // Use sample data for demonstration
+                const sampleData = generateSampleChartData();
+                updateChartsWithData(sampleData);
+                return;
+            }
+
+            // Process data for charts
+            const chartData = processCallDataForCharts(calls);
+            updateChartsWithData(chartData);
+        }
+
+        function updateChartsWithData(chartData) {
+            // Update Call Successful Chart (Donut)
+            if (charts.callSuccessful) {
+                charts.callSuccessful.data.labels = ['Successful', 'Failed'];
+                charts.callSuccessful.data.datasets[0].data = [chartData.successfulCount, chartData.failedCount];
+                charts.callSuccessful.update();
+            }
+
+            // Update Disconnection Reason Chart
+            if (charts.disconnection) {
+                charts.disconnection.data.labels = chartData.disconnectionReasons;
+                charts.disconnection.data.datasets[0].data = chartData.disconnectionCounts;
+                charts.disconnection.update();
+            }
+
+            // Update User Sentiment Chart
+            if (charts.sentiment) {
+                charts.sentiment.data.labels = chartData.sentimentLabels;
+                charts.sentiment.data.datasets[0].data = chartData.sentimentCounts;
+                charts.sentiment.update();
+            }
+
+            // Update Phone Inbound/Outbound Chart
+            if (charts.callType) {
+                charts.callType.data.labels = ['Inbound', 'Outbound'];
+                charts.callType.data.datasets[0].data = [chartData.inboundCount, chartData.outboundCount];
+                charts.callType.update();
+            }
+        }
+
+        function generateSampleChartData() {
+            // Generate sample data for demonstration
+            const dailyLabels = [];
+            const dailyCounts = [];
+            const dailySuccessRates = [];
+            const dailyPickedUpRates = [];
+            const dailyLatencies = [];
+
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toLocaleDateString();
+                dailyLabels.push(dateStr);
+                
+                // Generate random sample data
+                dailyCounts.push(Math.floor(Math.random() * 20) + 5);
+                dailySuccessRates.push(Math.floor(Math.random() * 30) + 60);
+                dailyPickedUpRates.push(Math.floor(Math.random() * 20) + 70);
+                dailyLatencies.push(Math.floor(Math.random() * 200) + 100);
+            }
+
+            return {
+                dailyLabels,
+                dailyCounts,
+                dailySuccessRates,
+                dailyPickedUpRates,
+                dailyLatencies,
+                successfulCount: 15,
+                failedCount: 5,
+                disconnectionReasons: ['User hung up', 'Agent ended call', 'Network issue', 'Timeout'],
+                disconnectionCounts: [8, 6, 3, 2],
+                sentimentLabels: ['Positive', 'Neutral', 'Negative'],
+                sentimentCounts: [12, 6, 2],
+                inboundCount: 12,
+                outboundCount: 8,
+                avgLatency: 150
+            };
+        }
+
+        function processCallDataForCharts(calls) {
+            // Group calls by date
+            const callsByDate = {};
+            const disconnectionReasons = {};
+            const sentimentCounts = { 'Positive': 0, 'Negative': 0, 'Neutral': 0 };
+            let inboundCount = 0;
+            let outboundCount = 0;
+            let totalLatency = 0;
+            let latencyCount = 0;
+
+            calls.forEach(call => {
+                // Process by date
+                const date = new Date(call.timestamp * 1000).toLocaleDateString();
+                if (!callsByDate[date]) {
+                    callsByDate[date] = {
+                        total: 0,
+                        successful: 0,
+                        pickedUp: 0,
+                        latency: 0,
+                        latencyCount: 0
+                    };
+                }
+                
+                callsByDate[date].total++;
+                if (call.successful) callsByDate[date].successful++;
+                if (call.picked_up) callsByDate[date].pickedUp++;
+                
+                if (call.latency) {
+                    callsByDate[date].latency += call.latency;
+                    callsByDate[date].latencyCount++;
+                    totalLatency += call.latency;
+                    latencyCount++;
+                }
+
+                // Process disconnection reasons
+                if (call.disconnection_reason) {
+                    disconnectionReasons[call.disconnection_reason] = (disconnectionReasons[call.disconnection_reason] || 0) + 1;
+                }
+
+                // Process sentiment
+                if (call.sentiment) {
+                    sentimentCounts[call.sentiment] = (sentimentCounts[call.sentiment] || 0) + 1;
+                }
+
+                // Process call type
+                if (call.direction === 'inbound') inboundCount++;
+                else if (call.direction === 'outbound') outboundCount++;
+            });
+
+            // Generate daily labels (last 7 days)
+            const dailyLabels = [];
+            const dailyCounts = [];
+            const dailySuccessRates = [];
+            const dailyPickedUpRates = [];
+            const dailyLatencies = [];
+
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toLocaleDateString();
+                dailyLabels.push(dateStr);
+                
+                const dayData = callsByDate[dateStr] || { total: 0, successful: 0, pickedUp: 0, latency: 0, latencyCount: 0 };
+                dailyCounts.push(dayData.total);
+                dailySuccessRates.push(dayData.total > 0 ? (dayData.successful / dayData.total * 100) : 0);
+                dailyPickedUpRates.push(dayData.total > 0 ? (dayData.pickedUp / dayData.total * 100) : 0);
+                dailyLatencies.push(dayData.latencyCount > 0 ? (dayData.latency / dayData.latencyCount) : 0);
+            }
+
+            return {
+                dailyLabels,
+                dailyCounts,
+                dailySuccessRates,
+                dailyPickedUpRates,
+                dailyLatencies,
+                successfulCount: calls.filter(call => call.successful).length,
+                failedCount: calls.filter(call => !call.successful).length,
+                disconnectionReasons: Object.keys(disconnectionReasons),
+                disconnectionCounts: Object.values(disconnectionReasons),
+                sentimentLabels: Object.keys(sentimentCounts),
+                sentimentCounts: Object.values(sentimentCounts),
+                inboundCount,
+                outboundCount,
+                avgLatency: latencyCount > 0 ? totalLatency / latencyCount : 0
+            };
+        }
+
+        function populateTable(calls) {
+            const tbody = document.getElementById('callsTableBody');
+            tbody.innerHTML = '';
+
+            if (calls.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" class="text-center">No call data available</td></tr>';
+                return;
+            }
+
+            calls.forEach(call => {
+                const row = document.createElement('tr');
+                
+                // Format timestamp
+                let formattedTime = 'Unknown';
+                if (call.timestamp) {
+                    try {
+                        const timestamp = typeof call.timestamp === 'string' ? 
+                            (call.timestamp.includes('-') ? new Date(call.timestamp) : new Date(parseInt(call.timestamp) * 1000)) :
+                            new Date(call.timestamp * 1000);
+                        formattedTime = timestamp.toLocaleString();
+                    } catch (e) {
+                        formattedTime = call.timestamp;
+                    }
+                }
+
+                // Status badge
+                const statusClass = call.successful ? 'status-successful' : 'status-failed';
+                const statusText = call.successful ? 'Successful' : 'Failed';
+
+                // Sentiment class
+                const sentimentClass = `sentiment-${call.sentiment?.toLowerCase() || 'unknown'}`;
+
+                // Summary text
+                const summary = call.conversation_summary || '';
+                const summaryClass = summary ? 'summary-text has-summary' : 'summary-text';
+                const summaryText = summary || 'No summary available';
+
+                row.innerHTML = `
+                    <td>${call.call_id || 'N/A'}</td>
+                    <td>${formattedTime}</td>
+                    <td>${call.duration || 0}s</td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td>${call.from_number || 'N/A'}</td>
+                    <td>${call.to_number || 'N/A'}</td>
+                    <td>$${(call.cost || 0).toFixed(4)}</td>
+                    <td><span class="${sentimentClass}">${call.sentiment || 'Unknown'}</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-action btn-summary" onclick="viewSummary('${call.call_id}')" title="View Summary">
+                                <i class="fas fa-brain"></i>
+                            </button>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-action btn-transcript" onclick="showTranscript('${call.call_id}')" title="View Transcript">
+                                <i class="fas fa-file-alt"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function showTranscript(callId) {
+            const modal = new bootstrap.Modal(document.getElementById('transcriptModal'));
+            const content = document.getElementById('transcript-content');
+            
+            content.innerHTML = `
+                <div class="text-center">
+                    <div class="loading"></div>
+                    <p>Loading transcript...</p>
+                </div>
+            `;
+            
+            modal.show();
+
+            fetch(`/crm/api/transcript/${callId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.transcript) {
+                        content.innerHTML = `
+                            <div class="transcript-content">
+                                <pre style="white-space: pre-wrap; font-family: inherit; background: var(--bg-glass); padding: 15px; border-radius: 10px; border: 1px solid var(--border-color);">${data.transcript}</pre>
+                            </div>
+                        `;
+                    } else {
+                        content.innerHTML = `
+                            <div class="text-center text-muted">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <p>Transcript not available</p>
+                            </div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading transcript:', error);
+                    content.innerHTML = `
+                        <div class="text-center text-danger">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>Error loading transcript</p>
+                        </div>
+                    `;
+                });
+        }
+
+        function formatTimestamp(timestamp) {
+            if (!timestamp) return '-';
+            const date = new Date(timestamp * 1000);
+            return date.toLocaleString();
+        }
+
+        function formatDuration(seconds) {
+            if (!seconds) return '0:00';
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = Math.floor(seconds % 60);
+            return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+
+        function testChartsWithSampleData() {
+            console.log('Testing charts with sample data...');
+            const sampleData = generateSampleChartData();
+            updateChartsWithData(sampleData);
+            showNotification('Charts updated with sample data!', 'success');
+        }
+
+        function getStatusClass(status) {
+            switch (status) {
+                case 'ended':
+                case 'completed':
+                    return 'status-success';
+                case 'failed':
+                case 'error':
+                case 'not_connected':
+                    return 'status-failed';
+                default:
+                    return 'status-unknown';
+            }
+        }
+
+        function getSentimentClass(sentiment) {
+            switch (sentiment) {
+                case 'Positive':
+                    return 'sentiment-positive';
+                case 'Negative':
+                    return 'sentiment-negative';
+                case 'Neutral':
+                    return 'sentiment-neutral';
+                default:
+                    return 'sentiment-unknown';
+            }
+        }
+
+        function showNotification(message, type) {
+            // Simple notification - you can enhance this with a proper notification system
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: ${type === 'success' ? 'var(--accent-primary)' : 'var(--accent-tertiary)'};
+                color: white;
+                padding: 12px 24px;
+                border-radius: 8px;
+                z-index: 10000;
+                font-weight: 600;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Auto-refresh data every 5 minutes
+        setInterval(loadCRMData, 300000);
+
+        // Chart instances
+        let charts = {};
+
+        // Initialize all charts
+        function initializeCharts() {
+            // Call Successful Chart (Donut Chart)
+            const callSuccessfulCtx = document.getElementById('callSuccessfulChart').getContext('2d');
+            charts.callSuccessful = new Chart(callSuccessfulCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Successful', 'Unsuccessful'],
+                    datasets: [{
+                        data: [0, 0],
+                        backgroundColor: ['#10b981', '#ef4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Disconnection Reasons Chart (Donut Chart)
+            const disconnectionCtx = document.getElementById('disconnectionChart').getContext('2d');
+            charts.disconnection = new Chart(disconnectionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: [
+                            '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', 
+                            '#feca57', '#ff9ff3', '#54a0ff', '#5f27cd'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Sentiment Chart (Donut Chart)
+            const sentimentCtx = document.getElementById('sentimentChart').getContext('2d');
+            charts.sentiment = new Chart(sentimentCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#6b7280'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Call Type Chart (Donut Chart)
+            const callTypeCtx = document.getElementById('callTypeChart').getContext('2d');
+            charts.callType = new Chart(callTypeCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: ['#6366f1', '#8b5cf6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update charts with analytics data
+        function updateCharts(analytics) {
+            // Update Call Counts Chart
+            if (charts.callCounts && analytics.call_counts_by_date) {
+                const dates = analytics.call_counts_by_date.map(item => item.date);
+                const counts = analytics.call_counts_by_date.map(item => item.count);
+                
+                charts.callCounts.data.labels = dates;
+                charts.callCounts.data.datasets[0].data = counts;
+                charts.callCounts.update();
+            }
+
+            // Update Call Successful Chart
+            if (charts.callSuccessful) {
+                charts.callSuccessful.data.datasets[0].data = [
+                    analytics.successful_calls,
+                    analytics.failed_calls
+                ];
+                charts.callSuccessful.update();
+            }
+
+            // Update Success Rate Chart
+            if (charts.successRate && analytics.success_rate_by_date) {
+                const dates = analytics.success_rate_by_date.map(item => item.date);
+                const rates = analytics.success_rate_by_date.map(item => item.rate);
+                
+                charts.successRate.data.labels = dates;
+                charts.successRate.data.datasets[0].data = rates;
+                charts.successRate.update();
+            }
+
+            // Update Picked Up Rate Chart (same as success rate for now)
+            if (charts.pickedUpRate && analytics.success_rate_by_date) {
+                const dates = analytics.success_rate_by_date.map(item => item.date);
+                const rates = analytics.success_rate_by_date.map(item => item.rate);
+                
+                charts.pickedUpRate.data.labels = dates;
+                charts.pickedUpRate.data.datasets[0].data = rates;
+                charts.pickedUpRate.update();
+            }
+
+            // Update Disconnection Reasons Chart
+            if (charts.disconnection && analytics.disconnection_reasons) {
+                const reasons = Object.keys(analytics.disconnection_reasons);
+                const counts = Object.values(analytics.disconnection_reasons);
+                
+                charts.disconnection.data.labels = reasons;
+                charts.disconnection.data.datasets[0].data = counts;
+                charts.disconnection.update();
+            }
+
+            // Update Sentiment Chart
+            if (charts.sentiment && analytics.sentiment_distribution) {
+                const sentiments = Object.keys(analytics.sentiment_distribution);
+                const counts = Object.values(analytics.sentiment_distribution);
+                
+                charts.sentiment.data.labels = sentiments;
+                charts.sentiment.data.datasets[0].data = counts;
+                charts.sentiment.update();
+            }
+
+            // Update Call Type Chart
+            if (charts.callType && analytics.call_types) {
+                const types = Object.keys(analytics.call_types);
+                const counts = Object.values(analytics.call_types);
+                
+                charts.callType.data.labels = types;
+                charts.callType.data.datasets[0].data = counts;
+                charts.callType.update();
+            }
+
+            // Update Latency Chart
+            if (charts.latency) {
+                charts.latency.data.datasets[0].data = [analytics.average_latency];
+                charts.latency.update();
+            }
+        }
+
+        // Load analytics data
+        function loadAnalyticsData() {
+            fetch('/crm/api/analytics')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.analytics) {
+                        updateCharts(data.analytics);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading analytics data:', error);
+                });
+        }
+
+        // Load call data for the table
+        function loadCallData() {
+            // Use the same SDK refresh approach for call data
+            refreshFromSDKOnLoad();
+        }
+
+        // Summary functions
+        function viewSummary(callId) {
+            const modal = new bootstrap.Modal(document.getElementById('summaryModal'));
+            const content = document.getElementById('summaryContent');
+            
+            content.innerHTML = '<div class="loading"></div> Loading summary...';
+            modal.show();
+
+            fetch(`/crm/api/summary/${callId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.summary && data.summary !== 'No summary available') {
+                        content.innerHTML = `<div style="white-space: pre-wrap; font-family: inherit; line-height: 1.6;">${data.summary}</div>`;
+                    } else {
+                        content.innerHTML = '<p class="text-muted">No summary available for this call. Try generating summaries first.</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading summary:', error);
+                    content.innerHTML = '<p class="text-danger">Error loading summary.</p>';
+                });
+        }
+
+        function generateSummaries() {
+            const btn = document.querySelector('.btn-generate-summaries');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> Generating summaries...';
+            btn.disabled = true;
+
+            fetch('/crm/api/generate-summaries')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        loadCallData(); // Reload data after generating summaries
+                        showNotification(data.message, 'success');
+                    } else {
+                        showNotification('Failed to generate summaries', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error generating summaries:', error);
+                    showNotification('Error generating summaries', 'error');
+                })
+                .finally(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                });
+        }
+
+        function testGPT() {
+            const btn = document.querySelector('.btn-test-gpt');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> Testing GPT...';
+            btn.disabled = true;
+
+            fetch('/crm/api/test-gpt')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.enabled && data.connection === 'successful') {
+                        showNotification(`✅ GPT-4 Mini Test Successful! Response: ${data.response}`, 'success');
+                    } else if (data.enabled === false) {
+                        showNotification('❌ GPT-4 Mini not configured. Check your OpenAI API key.', 'error');
+                    } else {
+                        showNotification(`❌ GPT Test Failed: ${data.error}`, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error testing GPT:', error);
+                    showNotification('Error testing GPT connection', 'error');
+                })
+                .finally(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                });
+        }
+
+        // Database Inspection Functions
+        function showDatabaseOverview() {
+            const btn = document.querySelector('.btn-db-overview');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> Loading...';
+            btn.disabled = true;
+
+            fetch('/crm/api/statistics')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        showNotification(`❌ Error: ${data.error}`, 'error');
+                        return;
+                    }
+
+                    let overviewHtml = `
+                        <div class="database-overview">
+                            <h4><i class="fas fa-database"></i> Database Overview</h4>
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-number">${data.total_calls}</div>
+                                    <div class="stat-label">Total Calls</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-number">${data.successful_calls}</div>
+                                    <div class="stat-label">Successful</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-number">${data.failed_calls}</div>
+                                    <div class="stat-label">Failed</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-number">$${data.total_cost.toFixed(4)}</div>
+                                    <div class="stat-label">Total Cost</div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-number">${data.avg_duration.toFixed(2)}s</div>
+                                    <div class="stat-label">Avg Duration</div>
+                                </div>
+                            </div>
+                            <div class="sentiment-breakdown">
+                                <h5>Sentiment Distribution:</h5>
+                                <div class="sentiment-list">
+                    `;
+
+                    for (const [sentiment, count] of Object.entries(data.sentiment_distribution)) {
+                        overviewHtml += `<div class="sentiment-item"><span class="sentiment-name">${sentiment}:</span> <span class="sentiment-count">${count}</span></div>`;
+                    }
+
+                    overviewHtml += `
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    showModal('Database Overview', overviewHtml);
+                })
+                .catch(error => {
+                    console.error('Error fetching database overview:', error);
+                    showNotification('Error fetching database overview', 'error');
+                })
+                .finally(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                });
+        }
+
+        function showDatabaseSearch() {
+            const searchTerm = prompt('Enter search term (call ID, phone number, or summary text):');
+            if (!searchTerm) return;
+
+            const btn = document.querySelector('.btn-db-search');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> Searching...';
+            btn.disabled = true;
+
+            fetch(`/crm/api/search?q=${encodeURIComponent(searchTerm)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        showNotification(`❌ Error: ${data.error}`, 'error');
+                        return;
+                    }
+
+                    if (data.calls.length === 0) {
+                        showNotification('No calls found matching your search', 'info');
+                        return;
+                    }
+
+                    let searchHtml = `
+                        <div class="search-results">
+                            <h4><i class="fas fa-search"></i> Search Results for "${searchTerm}"</h4>
+                            <p>Found ${data.calls.length} matching calls:</p>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Call ID</th>
+                                            <th>Timestamp</th>
+                                            <th>From</th>
+                                            <th>To</th>
+                                            <th>Status</th>
+                                            <th>Duration</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                    `;
+
+                    data.calls.forEach(call => {
+                        const timestamp = new Date(call.timestamp).toLocaleString();
+                        const duration = call.duration ? `${call.duration.toFixed(1)}s` : '0.0s';
+                        
+                        searchHtml += `
+                            <tr>
+                                <td><code>${call.call_id}</code></td>
+                                <td>${timestamp}</td>
+                                <td>${call.from_number}</td>
+                                <td>${call.to_number}</td>
+                                <td><span class="badge badge-${call.status === 'Successful' ? 'success' : 'danger'}">${call.status}</span></td>
+                                <td>${duration}</td>
+                            </tr>
+                        `;
+                    });
+
+                    searchHtml += `
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+
+                    showModal('Search Results', searchHtml);
+                })
+                .catch(error => {
+                    console.error('Error searching database:', error);
+                    showNotification('Error searching database', 'error');
+                })
+                .finally(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                });
+        }
+
+        function exportDatabase() {
+            const btn = document.querySelector('.btn-db-export');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> Exporting...';
+            btn.disabled = true;
+
+            fetch('/crm/api/export')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Export failed');
+                    }
+                    return response.blob();
+                })
+                .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `calls_export_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.csv`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
+                    showNotification('✅ Database exported successfully!', 'success');
+                })
+                .catch(error => {
+                    console.error('Error exporting database:', error);
+                    showNotification('Error exporting database', 'error');
+                })
+                .finally(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                });
+        }
+
+        function showModal(title, content) {
+            const modalHtml = `
+                <div class="modal fade" id="databaseModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">${title}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                ${content}
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Remove existing modal if any
+            const existingModal = document.getElementById('databaseModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+
+            // Add new modal
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // Show modal
+            const modal = new bootstrap.Modal(document.getElementById('databaseModal'));
+            modal.show();
+        }
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Calling Agent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            /* Dark Theme Colors */
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --bg-glass: rgba(255, 255, 255, 0.05);
+            --bg-glass-hover: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-muted: #808080;
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --accent-tertiary: #ec4899;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.5);
+            --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            --gradient-bg: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #2a2a2a 100%);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --light-bg: #2d2d2d;
+        }
+
+        [data-theme="light"] {
+            /* Light Theme Colors */
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #e2e8f0;
+            --bg-glass: rgba(255, 255, 255, 0.8);
+            --bg-glass-hover: rgba(255, 255, 255, 0.9);
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-muted: #6a6a6a;
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --accent-tertiary: #ec4899;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            --gradient-bg: linear-gradient(135deg, #ffffff 0%, #f8fafc 50%, #e2e8f0 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --light-bg: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--gradient-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* Ensure theme variables are applied */
+        body[data-theme="dark"] {
+            background: var(--gradient-bg);
+            color: var(--text-primary);
+        }
+
+        body[data-theme="light"] {
+            background: var(--gradient-bg);
+            color: var(--text-primary);
+        }
+
+        /* Force theme application to all elements */
+        body[data-theme="dark"] * {
+            color: inherit;
+        }
+
+        body[data-theme="light"] * {
+            color: inherit;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            padding: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px var(--shadow-color);
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-glass-hover);
+            transform: scale(1.05);
+        }
+
+        .theme-toggle i {
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .floating-elements::before {
+            content: '';
+            position: absolute;
+            top: 20%;
+            left: 10%;
+            width: 100px;
+            height: 100px;
+            background: var(--bg-glass);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+        }
+
+        .floating-elements::after {
+            content: '';
+            position: absolute;
+            bottom: 20%;
+            right: 15%;
+            width: 150px;
+            height: 150px;
+            background: var(--bg-glass);
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            animation: float 8s ease-in-out infinite reverse;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Enhanced Navigation Styles */
+        .navbar {
+            background: var(--bg-glass);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .brand-logo:hover {
+            color: var(--accent-primary);
+            transform: scale(1.05);
+        }
+
+        .brand-logo i {
+            font-size: 1.8rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .brand-text {
+            margin-left: 0.5rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-nav {
+            gap: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            border-radius: 15px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        .nav-link:hover {
+            background: var(--bg-glass-hover);
+            color: var(--accent-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--shadow-color);
+        }
+
+        .nav-link.active {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .nav-link.active:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .nav-text {
+            margin-left: 0.5rem;
+        }
+
+        .navbar-toggler {
+            border: none;
+            padding: 0.5rem;
+            border-radius: 10px;
+            background: var(--bg-glass);
+            color: var(--text-primary);
+        }
+
+        .navbar-toggler:focus {
+            box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25);
+        }
+
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.75%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+
+        [data-theme="light"] .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%2833, 37, 41, 0.75%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+
+        .container-main {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .call-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px var(--shadow-color);
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+            animation: slideUp 0.8s ease-out;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .header {
+            background: var(--gradient-primary);
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            font-weight: 400;
+            position: relative;
+            z-index: 2;
+        }
+
+        .form-container {
+            padding: 40px 30px;
+            color: var(--text-primary);
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 30px;
+            color: var(--text-primary);
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+
+        input[type="text"] {
+            width: 100%;
+            padding: 18px 50px 18px 50px;
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: var(--bg-glass);
+            color: var(--text-primary);
+            backdrop-filter: blur(10px);
+            box-sizing: border-box;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            background: var(--bg-glass-hover);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .call-button {
+            width: 100%;
+            background: var(--gradient-primary);
+            color: white;
+            padding: 18px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 25px var(--shadow-color);
+        }
+
+        .call-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .call-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px var(--shadow-color);
+        }
+
+        .call-button:hover::before {
+            left: 100%;
+        }
+
+        .call-button:active {
+            transform: translateY(0);
+        }
+
+        .message {
+            margin: 25px 0;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-weight: 500;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 8px 25px var(--shadow-color);
+        }
+
+        .error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            box-shadow: 0 8px 25px var(--shadow-color);
+        }
+
+        .call-info {
+            background: var(--bg-glass);
+            border-radius: 16px;
+            padding: 25px;
+            margin: 25px 0;
+            border: 1px solid var(--border-color);
+            animation: slideUp 0.6s ease-out;
+            backdrop-filter: blur(20px);
+        }
+
+        .call-info h3 {
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .call-id {
+            font-family: 'Monaco', 'Menlo', monospace;
+            background: var(--bg-glass);
+            color: var(--text-primary);
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            font-size: 0.9rem;
+            margin: 10px 0;
+            word-break: break-all;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-button {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px var(--shadow-color);
+        }
+
+        .status-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px var(--shadow-color);
+        }
+
+        .call-status {
+            margin-top: 30px;
+        }
+
+        .call-item {
+            background: var(--bg-glass);
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 15px var(--shadow-color);
+            animation: slideUp 0.5s ease-out;
+            backdrop-filter: blur(20px);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--text-muted);
+            border-radius: 50%;
+            border-top-color: var(--accent-primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .icon-phone {
+            background: var(--bg-glass);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 1.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 991.98px) {
+            .navbar {
+                padding: 1rem;
+            }
+            
+            .brand-logo {
+                font-size: 1.3rem;
+            }
+            
+            .nav-link {
+                padding: 0.75rem 1rem;
+                margin: 0.25rem 0;
+            }
+            
+            .nav-text {
+                margin-left: 0.75rem;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            body {
+                padding: 10px;
+            }
+            
+            .call-container {
+                margin: 10px;
+                border-radius: 20px;
+            }
+            
+            .header {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .form-container {
+                padding: 30px 20px;
+            }
+            
+            .input-wrapper {
+                width: 100%;
+                max-width: 100%;
+            }
+            
+            input[type="text"] {
+                padding: 16px 45px 16px 45px;
+                font-size: 16px; /* Prevent zoom on iOS */
+            }
+            
+            .input-wrapper i {
+                left: 15px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .brand-logo {
+                font-size: 1.2rem;
+            }
+            
+            .brand-text {
+                display: none;
+            }
+            
+            .nav-text {
+                display: none;
+            }
+            
+            .nav-link {
+                justify-content: center;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <div class="theme-toggle" id="themeToggle">
+        <i class="fas fa-moon" id="themeIcon"></i>
+    </div>
+
+    <div class="floating-elements"></div>
+    
+    <div class="container-main">
+        <!-- Navigation -->
+        <nav class="navbar navbar-expand-lg">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="/">
+                    <div class="brand-logo">
+                        <i class="fas fa-robot me-2"></i>
+                        <span class="brand-text">AI Agent</span>
+                    </div>
+                </a>
+                
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="/">
+                                <i class="fas fa-home me-1"></i>
+                                <span class="nav-text">Home</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="/call">
+                                <i class="fas fa-phone-alt me-1"></i>
+                                <span class="nav-text">Call Interface</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/whatsapp">
+                                <i class="fab fa-whatsapp me-1"></i>
+                                <span class="nav-text">WhatsApp</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/admin/login">
+                                <i class="fas fa-cog me-1"></i>
+                                <span class="nav-text">Admin</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        
+        <div class="call-container">
+            <div class="header">
+                <div class="icon-phone">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h1>AI Call Manager</h1>
+                <p class="subtitle">Powered by Retell AI Technology</p>
+                <div style="margin-top: 15px;">
+                    <a href="{{ url_for('admin_login') }}" style="color: var(--text-secondary); text-decoration: none; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 5px;">
+                        <i class="fas fa-shield-alt"></i>
+                        Admin Login
+                    </a>
+                </div>
+            </div>
+            
+            <div class="form-container">
+                <form method="POST" action="/make_call" id="callForm">
+                    <div class="input-group">
+                        <label for="phone_number">Phone Number</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-phone"></i>
+                            <input type="text" 
+                                   id="phone_number" 
+                                   name="phone_number" 
+                                   placeholder="Enter phone number (e.g., +923001234567)" 
+                                   required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="call-button" id="callBtn">
+                        <i class="fas fa-phone-alt" style="margin-right: 10px;"></i>
+                        Initiate AI Call
+                    </button>
+                </form>
+                
+                {% if message %}
+                    <div class="message {{ 'success' if success else 'error' }}">
+                        <i class="fas {{ 'fa-check-circle' if success else 'fa-exclamation-triangle' }}" style="margin-right: 8px;"></i>
+                        {{ message }}
+                    </div>
+                {% endif %}
+                
+                {% if call_id %}
+                    <div class="call-info">
+                        <h3>
+                            <i class="fas fa-rocket"></i>
+                            Call Initiated Successfully!
+                        </h3>
+                        <div class="call-id">{{ call_id }}</div>
+                        <button class="status-button" onclick="checkCallStatus('{{ call_id }}')">
+                            <i class="fas fa-search" style="margin-right: 8px;"></i>
+                            Check Status
+                        </button>
+                    </div>
+                {% endif %}
+                
+                <div class="call-status">
+                    <div id="call-status"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Form submission with loading state
+        document.getElementById('callForm').addEventListener('submit', function(e) {
+            const btn = document.getElementById('callBtn');
+            btn.innerHTML = '<span class="loading"></span> Connecting...';
+            btn.disabled = true;
+        });
+
+        // Enhanced phone number input handling
+        document.getElementById('phone_number').addEventListener('input', function(e) {
+            let originalValue = e.target.value;
+            let cursorPosition = e.target.selectionStart;
+            
+            // Allow only digits, +, spaces, parentheses, and hyphens
+            let cleanValue = originalValue.replace(/[^\d\+\s\(\)\-]/g, '');
+            
+            // If user types digits without +, don't auto-add it (let them use + button)
+            if (cleanValue !== originalValue) {
+                e.target.value = cleanValue;
+                e.target.setSelectionRange(cursorPosition, cursorPosition);
+                return;
+            }
+            
+            // Format the number based on patterns
+            let formattedValue = formatPhoneNumber(cleanValue);
+            
+            if (formattedValue !== originalValue) {
+                e.target.value = formattedValue;
+                // Adjust cursor position after formatting
+                let newCursorPos = Math.min(cursorPosition, formattedValue.length);
+                e.target.setSelectionRange(newCursorPos, newCursorPos);
+            }
+            
+            console.log('Formatted phone number:', formattedValue);
+        });
+
+        // Phone number formatting function
+        function formatPhoneNumber(value) {
+            // Remove all non-digit characters except +
+            let digits = value.replace(/[^\d\+]/g, '');
+            
+            // Don't format if it's just + or empty
+            if (digits === '+' || digits === '') {
+                return digits;
+            }
+            
+            // Handle different country codes
+            if (digits.startsWith('+92') && digits.length >= 13) {
+                // Pakistani format: +92 XXX XXX XXXX
+                return digits.replace(/(\+92)(\d{3})(\d{3})(\d{4})/, '$1 $2 $3 $4');
+            } else if (digits.startsWith('+1') && digits.length >= 11) {
+                // US format: +1 (XXX) XXX-XXXX
+                return digits.replace(/(\+1)(\d{3})(\d{3})(\d{4})/, '$1 ($2) $3-$4');
+            } else if (digits.startsWith('+44') && digits.length >= 12) {
+                // UK format: +44 XXXX XXX XXX
+                return digits.replace(/(\+44)(\d{4})(\d{3})(\d{3})/, '$1 $2 $3 $4');
+            } else if (digits.startsWith('+') && digits.length > 4) {
+                // Generic international format: +XXX XXX XXX XXX
+                return digits.replace(/(\+\d{1,3})(\d{3})(\d{3})(\d{3,4})/, '$1 $2 $3 $4');
+            }
+            
+            return digits;
+        }
+
+        // Allow users to type + directly
+        document.getElementById('phone_number').addEventListener('keydown', function(e) {
+            // Allow + key
+            if (e.key === '+') {
+                return true;
+            }
+            // Allow backspace, delete, arrow keys, etc.
+            if (['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.key)) {
+                return true;
+            }
+            // Allow digits
+            if (e.key >= '0' && e.key <= '9') {
+                return true;
+            }
+            // Allow spaces, parentheses, hyphens
+            if ([' ', '(', ')', '-'].includes(e.key)) {
+                return true;
+            }
+            // Block other characters
+            e.preventDefault();
+        });
+
+        function checkCallStatus(callId) {
+            const statusDiv = document.getElementById('call-status');
+            statusDiv.innerHTML = `
+                <div class="call-item">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span class="loading"></span>
+                        <strong>Checking call status...</strong>
+                    </div>
+                </div>
+            `;
+            
+            fetch('/call_status/' + callId)
+                .then(response => response.json())
+                .then(data => {
+                    const statusIcon = getStatusIcon(data.status);
+                    const statusColor = getStatusColor(data.status);
+                    
+                    statusDiv.innerHTML = `
+                        <div class="call-item">
+                            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                                <div style="font-size: 2rem; color: ${statusColor};">${statusIcon}</div>
+                                <div>
+                                    <h4 style="margin: 0; color: var(--text-primary);">Call Status</h4>
+                                    <p style="margin: 5px 0 0 0; color: ${statusColor}; font-weight: 600;">${data.status || 'Unknown'}</p>
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 15px; background: var(--bg-glass); border-radius: 8px;">
+                                <div>
+                                    <strong style="color: var(--text-secondary);">Duration:</strong>
+                                    <div style="color: var(--text-primary);">${data.duration || 'N/A'} seconds</div>
+                                </div>
+                                <div>
+                                    <strong style="color: var(--text-secondary);">Start Time:</strong>
+                                    <div style="color: var(--text-primary);">${data.start_time || 'N/A'}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    statusDiv.innerHTML = `
+                        <div class="call-item" style="border-left: 4px solid var(--accent-tertiary);">
+                            <div style="color: var(--accent-tertiary);">
+                                <i class="fas fa-exclamation-triangle" style="margin-right: 8px;"></i>
+                                <strong>Error checking status:</strong> ${error}
+                            </div>
+                        </div>
+                    `;
+                });
+        }
+
+        function getStatusIcon(status) {
+            const icons = {
+                'active': '📞',
+                'completed': '✅',
+                'failed': '❌',
+                'busy': '🔄',
+                'no-answer': '📵'
+            };
+            return icons[status] || '❓';
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'active': '#10b981',
+                'completed': '#059669',
+                'failed': '#ef4444',
+                'busy': '#f59e0b',
+                'no-answer': '#6b7280'
+            };
+            return colors[status] || '#6b7280';
+        }
+
+        // Theme Toggle Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            const body = document.body;
+
+            // Load saved theme or default to dark
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            body.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+            
+            console.log('Theme initialized:', savedTheme);
+            console.log('Body data-theme attribute:', body.getAttribute('data-theme'));
+            console.log('Computed styles:', window.getComputedStyle(body).getPropertyValue('background'));
+
+            themeToggle.addEventListener('click', () => {
+                const currentTheme = body.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                
+                body.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeIcon(newTheme);
+                
+                console.log('Theme changed to:', newTheme);
+                console.log('Body data-theme attribute:', body.getAttribute('data-theme'));
+                console.log('Computed styles after change:', window.getComputedStyle(body).getPropertyValue('background'));
+            });
+
+            function updateThemeIcon(theme) {
+                if (theme === 'dark') {
+                    themeIcon.className = 'fas fa-moon';
+                } else {
+                    themeIcon.className = 'fas fa-sun';
+                }
+                console.log('Theme icon updated:', themeIcon.className);
+            }
+        });
+
+        // Add floating animation to background elements
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.querySelector('.call-container');
+            container.style.opacity = '0';
+            container.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                container.style.transition = 'all 0.8s cubic-bezier(0.4, 0, 0.2, 1)';
+                container.style.opacity = '1';
+                container.style.transform = 'translateY(0)';
+            }, 100);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Analytics - AI Calling Agent</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            /* Dark Theme Colors */
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent-primary: #667eea;
+            --accent-secondary: #764ba2;
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --shadow-color: rgba(0, 0, 0, 0.2);
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Light Theme Colors */
+        [data-theme="light"] {
+            --bg-primary: #f8f9fa;
+            --bg-secondary: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --accent-primary: #007bff;
+            --accent-secondary: #6f42c1;
+            --gradient-primary: linear-gradient(135deg, #007bff 0%, #6f42c1 100%);
+            --gradient-secondary: linear-gradient(135deg, #e83e8c 0%, #fd7e14 100%);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: var(--gradient-primary);
+            padding: 15px 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* CRM Header */
+        .crm-header {
+            background: var(--gradient-primary);
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .crm-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .crm-header .subtitle {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            font-weight: 400;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Analytics Dashboard Styles */
+        .analytics-dashboard {
+            margin: 30px auto;
+            padding: 30px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+            max-width: 1200px;
+        }
+
+        .analytics-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 30px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .analytics-title i {
+            color: var(--accent-primary);
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px var(--shadow-color);
+        }
+
+        .chart-header {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .chart-header h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .chart-header h4 i {
+            color: var(--accent-primary);
+        }
+
+        .chart-header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        .chart-container canvas {
+            max-height: 100%;
+            max-width: 100%;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .navbar-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-links {
+                gap: 15px;
+            }
+
+            .charts-row {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .chart-card {
+                padding: 20px;
+            }
+            
+            .chart-container {
+                height: 250px;
+            }
+            
+            .analytics-dashboard {
+                padding: 20px;
+                margin: 20px;
+            }
+
+            .crm-header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="{{ url_for('crm_dashboard') }}" class="brand-logo">
+                <i class="fas fa-chart-line"></i>
+                CRM Analytics
+            </a>
+            
+            <div class="nav-links">
+                <a href="{{ url_for('crm_dashboard') }}" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    Dashboard
+                </a>
+                <a href="{{ url_for('crm_analytics') }}" class="nav-link active">
+                    <i class="fas fa-chart-line"></i>
+                    Analytics
+                </a>
+                <a href="{{ url_for('crm_calls') }}" class="nav-link">
+                    <i class="fas fa-phone"></i>
+                    Call Details
+                </a>
+                <a href="{{ url_for('landing') }}" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    Home
+                </a>
+                <a href="{{ url_for('call_interface') }}" class="nav-link">
+                    <i class="fas fa-phone-alt"></i>
+                    Call Interface
+                </a>
+                <a href="{{ url_for('whatsapp_interface') }}" class="nav-link">
+                    <i class="fab fa-whatsapp"></i>
+                    WhatsApp
+                </a>
+                <a href="{{ url_for('admin_login') }}" class="nav-link">
+                    <i class="fas fa-cog"></i>
+                    Admin
+                </a>
+                <a href="{{ url_for('crm_logout') }}" class="nav-link">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            </div>
+            
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- CRM Header -->
+    <div class="crm-header">
+        <h1><i class="fas fa-chart-line"></i> Analytics Dashboard</h1>
+        <p class="subtitle">Comprehensive call analytics and insights</p>
+    </div>
+
+    <!-- Analytics Dashboard -->
+    <div class="analytics-dashboard">
+        <h2 class="analytics-title">
+            <i class="fas fa-chart-line"></i> Analytics Dashboard
+        </h2>
+        
+        <!-- Fix Status Button -->
+        <div style="text-align: center; margin-bottom: 20px;">
+            <button class="btn-fix-status" onclick="fixCallStatus()" style="background: linear-gradient(135deg, #fd7e14 0%, #ffc107 100%); color: white; border: none; padding: 12px 24px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                <i class="fas fa-wrench"></i> Fix Call Status
+            </button>
+        </div>
+        
+        <!-- Charts Row 1 -->
+        <div class="charts-row">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4><i class="fas fa-chart-area"></i> Call Counts</h4>
+                    <p>All agents</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="callCountsChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4><i class="fas fa-chart-pie"></i> Call Successful</h4>
+                    <p>All agents</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="callSuccessfulChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="charts-row">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4><i class="fas fa-chart-line"></i> Call Picked Up Rate</h4>
+                    <p>All agents</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="pickedUpRateChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4><i class="fas fa-chart-line"></i> Call Successful Rate</h4>
+                    <p>All agents</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="successRateChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 3 -->
+        <div class="charts-row">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4><i class="fas fa-clock"></i> Disconnection Reason</h4>
+                    <p>All agents</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="disconnectionChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4><i class="fas fa-smile"></i> User Sentiment</h4>
+                    <p>All agents</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="sentimentChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 4 -->
+        <div class="charts-row">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4><i class="fas fa-phone"></i> Phone Inbound/Outbound</h4>
+                    <p>All agents</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="callTypeChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4><i class="fas fa-tachometer-alt"></i> Average Latency</h4>
+                    <p>All agents</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="latencyChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Theme Toggle Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('themeToggle');
+            const themeIcon = document.getElementById('themeIcon');
+            const body = document.body;
+
+            // Load saved theme
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            body.setAttribute('data-theme', savedTheme);
+            updateThemeIcon(savedTheme);
+
+            // Theme toggle event
+            themeToggle.addEventListener('click', function() {
+                const currentTheme = body.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                
+                body.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                updateThemeIcon(newTheme);
+            });
+
+            function updateThemeIcon(theme) {
+                if (theme === 'dark') {
+                    themeIcon.className = 'fas fa-moon';
+                } else {
+                    themeIcon.className = 'fas fa-sun';
+                }
+            }
+        });
+
+        // Chart instances
+        let charts = {};
+
+        // Initialize all charts
+        function initializeCharts() {
+            // Call Counts Chart (Area Chart)
+            const callCountsCtx = document.getElementById('callCountsChart').getContext('2d');
+            charts.callCounts = new Chart(callCountsCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Call counts',
+                        data: [],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#ffffff'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#ffffff'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Call Successful Chart (Donut Chart)
+            const callSuccessfulCtx = document.getElementById('callSuccessfulChart').getContext('2d');
+            charts.callSuccessful = new Chart(callSuccessfulCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Successful', 'Unsuccessful'],
+                    datasets: [{
+                        data: [0, 0],
+                        backgroundColor: ['#28a745', '#dc3545'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Success Rate Chart (Line Chart)
+            const successRateCtx = document.getElementById('successRateChart').getContext('2d');
+            charts.successRate = new Chart(successRateCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Call successful rate',
+                        data: [],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#ffffff',
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#ffffff'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Picked Up Rate Chart (Line Chart)
+            const pickedUpRateCtx = document.getElementById('pickedUpRateChart').getContext('2d');
+            charts.pickedUpRate = new Chart(pickedUpRateCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Call picked up rate',
+                        data: [],
+                        borderColor: '#28a745',
+                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#ffffff',
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#ffffff'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Disconnection Reasons Chart (Donut Chart)
+            const disconnectionCtx = document.getElementById('disconnectionChart').getContext('2d');
+            charts.disconnection = new Chart(disconnectionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: [
+                            '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', 
+                            '#feca57', '#ff9ff3', '#54a0ff', '#5f27cd'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Sentiment Chart (Donut Chart)
+            const sentimentCtx = document.getElementById('sentimentChart').getContext('2d');
+            charts.sentiment = new Chart(sentimentCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: ['#28a745', '#ffc107', '#dc3545', '#6c757d'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Call Type Chart (Donut Chart)
+            const callTypeCtx = document.getElementById('callTypeChart').getContext('2d');
+            charts.callType = new Chart(callTypeCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: ['#667eea', '#764ba2'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Latency Chart (Bar Chart)
+            const latencyCtx = document.getElementById('latencyChart').getContext('2d');
+            charts.latency = new Chart(latencyCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Average Latency'],
+                    datasets: [{
+                        label: 'Latency (ms)',
+                        data: [0],
+                        backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                        borderColor: '#667eea',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#ffffff',
+                                callback: function(value) {
+                                    return value + 'ms';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#ffffff'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update charts with analytics data
+        function updateCharts(analytics) {
+            // Update Call Counts Chart
+            if (charts.callCounts && analytics.call_counts_by_date) {
+                const dates = analytics.call_counts_by_date.map(item => item.date);
+                const counts = analytics.call_counts_by_date.map(item => item.count);
+                
+                charts.callCounts.data.labels = dates;
+                charts.callCounts.data.datasets[0].data = counts;
+                charts.callCounts.update();
+            }
+
+            // Update Call Successful Chart
+            if (charts.callSuccessful) {
+                charts.callSuccessful.data.datasets[0].data = [
+                    analytics.successful_calls,
+                    analytics.failed_calls
+                ];
+                charts.callSuccessful.update();
+            }
+
+            // Update Success Rate Chart
+            if (charts.successRate && analytics.success_rate_by_date) {
+                const dates = analytics.success_rate_by_date.map(item => item.date);
+                const rates = analytics.success_rate_by_date.map(item => item.rate);
+                
+                charts.successRate.data.labels = dates;
+                charts.successRate.data.datasets[0].data = rates;
+                charts.successRate.update();
+            }
+
+            // Update Picked Up Rate Chart (same as success rate for now)
+            if (charts.pickedUpRate && analytics.success_rate_by_date) {
+                const dates = analytics.success_rate_by_date.map(item => item.date);
+                const rates = analytics.success_rate_by_date.map(item => item.rate);
+                
+                charts.pickedUpRate.data.labels = dates;
+                charts.pickedUpRate.data.datasets[0].data = rates;
+                charts.pickedUpRate.update();
+            }
+
+            // Update Disconnection Reasons Chart
+            if (charts.disconnection && analytics.disconnection_reasons) {
+                const reasons = Object.keys(analytics.disconnection_reasons);
+                const counts = Object.values(analytics.disconnection_reasons);
+                
+                charts.disconnection.data.labels = reasons;
+                charts.disconnection.data.datasets[0].data = counts;
+                charts.disconnection.update();
+            }
+
+            // Update Sentiment Chart
+            if (charts.sentiment && analytics.sentiment_distribution) {
+                const sentiments = Object.keys(analytics.sentiment_distribution);
+                const counts = Object.values(analytics.sentiment_distribution);
+                
+                charts.sentiment.data.labels = sentiments;
+                charts.sentiment.data.datasets[0].data = counts;
+                charts.sentiment.update();
+            }
+
+            // Update Call Type Chart
+            if (charts.callType && analytics.call_types) {
+                const types = Object.keys(analytics.call_types);
+                const counts = Object.values(analytics.call_types);
+                
+                charts.callType.data.labels = types;
+                charts.callType.data.datasets[0].data = counts;
+                charts.callType.update();
+            }
+
+            // Update Latency Chart
+            if (charts.latency) {
+                charts.latency.data.datasets[0].data = [analytics.average_latency];
+                charts.latency.update();
+            }
+        }
+
+        // Load analytics data
+        function loadAnalyticsData() {
+            fetch('/crm/api/analytics')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.analytics) {
+                        updateCharts(data.analytics);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading analytics data:', error);
+                });
+        }
+
+        function fixCallStatus() {
+            const btn = document.querySelector('.btn-fix-status');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> Fixing status...';
+            btn.disabled = true;
+
+            fetch('/crm/api/fix-call-status')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.fixed_count !== undefined) {
+                        loadAnalyticsData(); // Reload analytics after fixing
+                        showNotification(`✅ Fixed call status for ${data.fixed_count} calls!`, 'success');
+                    } else {
+                        showNotification('❌ Failed to fix call status', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fixing call status:', error);
+                    showNotification('Error fixing call status', 'error');
+                })
+                .finally(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                });
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show`;
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.zIndex = '9999';
+            notification.style.minWidth = '300px';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Initialize charts when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            loadAnalyticsData();
+        });
+    </script>
+</body>
+</html>
